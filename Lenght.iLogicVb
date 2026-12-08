@@ -1,0 +1,41 @@
+' Muda todas as barras de X mm para Y mm na peça ou montagem ativa
+Dim atual As Double = CDbl(InputBox("Comprimento atual (mm):", "Rosca", "400"))
+Dim novo As Double = CDbl(InputBox("Novo comprimento (mm):", "Rosca", "400"))
+If novo <= 0 Then Return
+
+' 1) Junta as peças: a própria peça ou todas as peças da montagem
+Dim docs As New List(Of Document)
+Dim ativo As Document = ThisApplication.ActiveDocument
+If ativo.DocumentType = DocumentTypeEnum.kPartDocumentObject Then
+    docs.Add(ativo)
+Else
+    For Each d As Document In ativo.AllReferencedDocuments
+        If d.DocumentType = DocumentTypeEnum.kPartDocumentObject Then docs.Add(d)
+    Next
+End If
+
+' 2) Em cada peça, acha o parâmetro de comprimento igual a "atual" e troca
+Dim alterados As Integer = 0
+For Each d As PartDocument In docs
+    If d.ComponentDefinition.IsContentMember OrElse Not d.IsModifiable Then Continue For
+
+    For Each p As Parameter In d.ComponentDefinition.Parameters
+        If p.ParameterType = ParameterTypeEnum.kReferenceParameterType Then Continue For
+        Try
+            If Not d.UnitsOfMeasure.CompatibleUnits(p.Units, "mm") Then Continue For
+        Catch
+            Continue For
+        End Try
+
+        Dim v As Double = CDbl(p.Value) * 10          ' Inventor guarda em cm
+        If Math.Abs(v - atual) < 0.01 Then
+            p.Value = novo / 10                       ' mm -> cm
+            d.Update()
+            alterados += 1
+            Exit For                                  ' só um parâmetro por peça
+        End If
+    Next
+Next
+
+ativo.Update()
+MessageBox.Show(alterados & " peça(s) alterada(s) para " & novo & " mm.", "Rosca")

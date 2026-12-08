@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Addin Type="Standard">
+  <ClassId>{8F3C2A71-5D4E-4B9A-9C61-2E7A0B4D13F5}</ClassId>
+  <ClientId>{8F3C2A71-5D4E-4B9A-9C61-2E7A0B4D13F5}</ClientId>
+  <DisplayName>Comprimento de Roscas</DisplayName>
+  <Description>Muda rapidamente o comprimento de barras roscadas (ex.: 400 mm) em peças e montagens.</Description>
+  <Assembly>RoscaAddin.dll</Assembly>
+  <LoadOnStartUp>1</LoadOnStartUp>
+  <UserUnloadable>1</UserUnloadable>
+  <Hidden>0</Hidden>
+  <SupportedSoftwareVersionGreaterThan>23..</SupportedSoftwareVersionGreaterThan>
+  <DataVersion>1</DataVersion>
+  <UserInterfaceVersion>1</UserInterfaceVersion>
+</Addin>

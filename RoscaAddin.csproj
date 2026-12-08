@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Versão do Inventor instalada. Troque aqui ou compile com:
+      dotnet build -c Release -p:InventorVersion=2025
+    Inventor 2025 ou mais novo  -> .NET 8
+    Inventor 2024 ou mais antigo -> .NET Framework 4.8
+  -->
+  <PropertyGroup>
+    <InventorVersion Condition="'$(InventorVersion)' == ''">2026</InventorVersion>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework Condition="$(InventorVersion) &gt;= 2025">net8.0-windows</TargetFramework>
+    <TargetFramework Condition="$(InventorVersion) &lt; 2025">net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>RoscaAddin</AssemblyName>
+    <RootNamespace>RoscaAddin</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Autodesk.Inventor.Interop">
+      <HintPath>C:\Program Files\Autodesk\Inventor $(InventorVersion)\Bin\Public Assemblies\Autodesk.Inventor.Interop.dll</HintPath>
+      <EmbedInteropTypes>false</EmbedInteropTypes>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="RoscaAddin.addin" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Instala automaticamente após compilar (feche o Inventor antes). -->
+  <Target Name="InstalarNoInventor" AfterTargets="Build">
+    <PropertyGroup>
+      <PastaPlugin>$(ProgramData)\Autodesk\ApplicationPlugins\RoscaAddin</PastaPlugin>
+    </PropertyGroup>
+    <MakeDir Directories="$(PastaPlugin)" ContinueOnError="true" />
+    <Copy SourceFiles="$(TargetPath);RoscaAddin.addin" DestinationFolder="$(PastaPlugin)" ContinueOnError="true" />
+    <Message Importance="high" Text="RoscaAddin instalado em $(PastaPlugin)" />
+  </Target>
+
+</Project>

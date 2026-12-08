@@ -1,0 +1,43 @@
+' ============================================================
+' Alternativa sem compilar: regra iLogic (cole como Regra Externa)
+' Muda o comprimento de todas as barras com 400 mm (ou outro valor)
+' na peça ou montagem ativa. O parâmetro deve se chamar "Comprimento"
+' ou ter o valor procurado.
+' ============================================================
+Dim atual As Double = CDbl(InputBox("Comprimento atual das barras (mm):", "Comprimento da Rosca", "400"))
+Dim novo As Double = CDbl(InputBox("Novo comprimento (mm):", "Comprimento da Rosca", "400"))
+If novo <= 0 Then Return
+
+Dim docs As New List(Of Document)
+Dim ativo As Document = ThisApplication.ActiveDocument
+If ativo.DocumentType = DocumentTypeEnum.kPartDocumentObject Then
+    docs.Add(ativo)
+Else
+    For Each d As Document In ativo.AllReferencedDocuments
+        If d.DocumentType = DocumentTypeEnum.kPartDocumentObject Then docs.Add(d)
+    Next
+End If
+
+Dim alterados As Integer = 0
+For Each d As PartDocument In docs
+    If d.ComponentDefinition.IsContentMember OrElse Not d.IsModifiable Then Continue For
+    For Each p As Parameter In d.ComponentDefinition.Parameters
+        If p.ParameterType = ParameterTypeEnum.kReferenceParameterType Then Continue For
+        Try
+            If Not d.UnitsOfMeasure.CompatibleUnits(p.Units, "mm") Then Continue For
+        Catch
+            Continue For
+        End Try
+        Dim v As Double
+        Try : v = CDbl(p.Value) * 10 : Catch : Continue For : End Try
+        If Math.Abs(v - atual) < 0.01 Then
+            p.Value = novo / 10
+            d.Update()
+            alterados += 1
+            Exit For
+        End If
+    Next
+Next
+
+ativo.Update()
+MessageBox.Show(alterados & " peça(s) alterada(s) para " & novo & " mm.", "Comprimento da Rosca")
